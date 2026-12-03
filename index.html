@@ -107,8 +107,7 @@
     .book {
       --delay: 0s;
       --book-ink: #f7f1e6;
-      --mark-size: 52%;
-      --mark-inset: 16%;
+      --mark-size: 42%;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -117,8 +116,7 @@
       flex-shrink: 0;
       width: clamp(4.2rem, 7vw, 6.4rem);
       height: var(--h, 78%);
-      /* % padding is relative to book width, so logo inset scales with stretch */
-      padding: var(--mark-inset) 14% 12%;
+      padding: 1rem 0.35rem 1.1rem;
       border-radius: 2px 5px 3px 2px;
       text-decoration: none;
       color: var(--book-ink);
@@ -155,7 +153,7 @@
       width: var(--mark-size);
       aspect-ratio: 1;
       height: auto;
-      margin-bottom: 12%;
+      margin-bottom: 0.85rem;
       flex-shrink: 0;
     }
 
@@ -206,7 +204,7 @@
       --h: 84%;
       --delay: 0.2s;
       --book-ink: #ffffff;
-      --mark-size: 58%;
+      --mark-size: 48%;
       background: linear-gradient(180deg, #1273d4, var(--linkedin) 45%, #08539d);
     }
 
@@ -219,7 +217,7 @@
       --h: 72%;
       --delay: 0.28s;
       --book-ink: #111111;
-      --mark-size: 56%;
+      --mark-size: 46%;
       background: linear-gradient(180deg, #f7f7f7, #ececec 50%, #dcdcdc);
     }
 
@@ -261,7 +259,7 @@
       --h: 86%;
       --delay: 0.52s;
       --book-ink: #fff8f3;
-      --mark-size: 52%;
+      --mark-size: 42%;
       background: linear-gradient(180deg, #ff7d3a, var(--substack) 40%, #e85510);
     }
 
@@ -391,28 +389,19 @@
       .book-mark {
         grid-column: 1;
         justify-self: center;
-        width: 42%;
-        aspect-ratio: 1;
-        height: auto;
+        width: 1.3rem;
+        height: 1.3rem;
         margin: 0;
       }
 
-      .book-linkedin {
-        --mark-size: 48%;
+      .book-linkedin .book-mark {
+        width: 1.45rem;
+        height: 1.45rem;
       }
 
-      .book-linkedin .book-mark,
-      .book-curius .book-mark,
-      .book-blog .book-mark {
-        width: var(--mark-size);
-      }
-
-      .book-curius {
-        --mark-size: 46%;
-      }
-
-      .book-blog {
-        --mark-size: 42%;
+      .book-curius .book-mark {
+        width: 1.45rem;
+        height: 1.45rem;
       }
 
       .book-title {
