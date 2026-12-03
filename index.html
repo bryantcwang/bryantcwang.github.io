@@ -6,65 +6,534 @@
   <title>Bryant Wang</title>
   <style>
     :root {
-      color-scheme: light dark;
-      --text: #111111;
-      --muted: #666666;
-      --link: #111111;
-      --hover: #2456c4;
-      --bg: #ffffff;
+      --ink: #1c1914;
+      --muted: #6b6458;
+      --paper: #e8e2d6;
+      --paper-deep: #d9d1c0;
+      --wood: #8b6a45;
+      --wood-dark: #6a4f32;
+      --wood-light: #a8845a;
+      --shelf-shadow: rgba(40, 28, 14, 0.28);
+      --linkedin: #0a66c2;
+      --curius: #111111;
+      --substack: #ff6719;
+      --springer-yellow: #f6d03a;
+      --springer-blue: #1f4e9b;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --text: #eeeeee;
-        --muted: #aaaaaa;
-        --link: #eeeeee;
-        --hover: #8ab4ff;
-        --bg: #111111;
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      height: 100%;
+      height: 100dvh;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 20%, rgba(255, 252, 245, 0.9), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 85% 80%, rgba(180, 160, 120, 0.22), transparent 50%),
+        linear-gradient(165deg, #f3eee4 0%, var(--paper) 45%, var(--paper-deep) 100%);
+    }
+
+    .page {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      overflow: hidden;
+    }
+
+    .identity {
+      position: relative;
+      z-index: 2;
+      max-width: 28rem;
+      animation: fade-in 0.9s ease both;
+    }
+
+    .name {
+      margin: 0;
+      font-family: inherit;
+      font-size: clamp(2.8rem, 5.5vw, 4.1rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+    }
+
+    .line {
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 400;
+      max-width: 18rem;
+      animation: fade-in 0.9s ease 0.15s both;
+    }
+
+    .shelf-stage {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: min(80vh, 780px);
+      display: flex;
+      align-items: flex-end;
+      animation: shelf-rise 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+
+    .bookshelf {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .books {
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      gap: 1rem;
+      height: calc(100% - 2.8rem);
+      padding: 0 clamp(1.5rem, 4vw, 3rem) 0.4rem;
+      perspective: 1000px;
+      transform-style: preserve-3d;
+    }
+
+    .book {
+      --delay: 0s;
+      --book-ink: #f7f1e6;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      flex-shrink: 0;
+      width: clamp(4.2rem, 7vw, 6.4rem);
+      height: var(--h, 78%);
+      padding: 1rem 0.35rem 1.1rem;
+      border-radius: 2px 5px 3px 2px;
+      text-decoration: none;
+      color: var(--book-ink);
+      box-shadow:
+        inset -6px 0 10px rgba(0, 0, 0, 0.18),
+        inset 3px 0 5px rgba(255, 255, 255, 0.12),
+        4px 6px 14px var(--shelf-shadow);
+      transform: translateY(8px) translateZ(0);
+      transform-origin: bottom center;
+      transition:
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.4s ease,
+        filter 0.4s ease;
+      animation: book-settle 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .book::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 7px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.18), rgba(0,0,0,0.12));
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .book-mark {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: clamp(1.35rem, 2.2vw, 1.75rem);
+      height: clamp(1.35rem, 2.2vw, 1.75rem);
+      margin-bottom: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .book-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .book-title {
+      position: relative;
+      z-index: 1;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: inherit;
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: lowercase;
+      white-space: nowrap;
+      user-select: none;
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .book:hover,
+      .book:focus-visible {
+        transform: translateY(-48px) translateZ(56px) rotateX(8deg) scale(1.08);
+        box-shadow:
+          inset -6px 0 10px rgba(0, 0, 0, 0.18),
+          inset 3px 0 5px rgba(255, 255, 255, 0.12),
+          0 28px 40px rgba(40, 28, 14, 0.45),
+          0 8px 14px rgba(40, 28, 14, 0.25);
+        outline: none;
+        z-index: 5;
+        filter: brightness(1.06);
       }
     }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
+
+    .book:focus-visible {
+      outline: 2px solid rgba(28, 25, 20, 0.45);
+      outline-offset: 3px;
+    }
+
+    /* LinkedIn */
+    .book-linkedin {
+      --h: 84%;
+      --delay: 0.2s;
+      --book-ink: #ffffff;
+      background: linear-gradient(180deg, #1273d4, var(--linkedin) 45%, #08539d);
+    }
+
+    .book-linkedin .book-mark {
+      width: clamp(1.55rem, 2.6vw, 2rem);
+      height: clamp(1.55rem, 2.6vw, 2rem);
+      color: #fff;
+    }
+
+    /* Curius — light spine + brand mark */
+    .book-curius {
+      --h: 72%;
+      --delay: 0.28s;
+      --book-ink: #111111;
+      background: linear-gradient(180deg, #f7f7f7, #ececec 50%, #dcdcdc);
+    }
+
+    .book-curius .book-mark {
+      width: clamp(1.5rem, 2.5vw, 1.95rem);
+      height: clamp(1.5rem, 2.5vw, 1.95rem);
+    }
+
+    /* Resume */
+    .book-resume {
+      --h: 90%;
+      --delay: 0.36s;
+      --book-ink: #f5f5f5;
+      background: linear-gradient(180deg, #4a4a4a, #333333 45%, #2a2a2a);
+    }
+
+    /* Springer UTM — yellow body, blue bar */
+    .book-textbooks {
+      --h: 78%;
+      --delay: 0.44s;
+      --book-ink: #1a1a1a;
+      background: linear-gradient(180deg, #ffe36a, var(--springer-yellow) 35%, #e6bc22);
+      padding-top: 0;
+    }
+
+    .book-textbooks .springer-bar {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 33%;
+      min-height: 3.5rem;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(180deg, #2a63c0, var(--springer-blue));
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+    }
+
+    .book-textbooks .book-title {
+      font-weight: 700;
+    }
+
+    /* Substack / blog */
+    .book-blog {
+      --h: 86%;
+      --delay: 0.52s;
+      --book-ink: #fff8f3;
+      background: linear-gradient(180deg, #ff7d3a, var(--substack) 40%, #e85510);
+    }
+
+    .book-blog .book-mark {
+      color: #fff;
+    }
+
+    .plank {
+      position: relative;
+      height: 2rem;
+      width: 100%;
+      border-radius: 0;
+      background:
+        linear-gradient(180deg, var(--wood-light), var(--wood) 40%, var(--wood-dark));
+      box-shadow:
+        0 10px 24px var(--shelf-shadow),
+        inset 0 1px 0 rgba(255, 220, 170, 0.35),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .plank::before {
+      content: "";
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 42%;
+      height: 1px;
+      background: rgba(70, 45, 20, 0.25);
+    }
+
+    .plank::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -10px;
+      height: 10px;
+      background: linear-gradient(180deg, rgba(40, 28, 14, 0.28), transparent);
+      pointer-events: none;
+    }
+
+    .footer {
+      position: absolute;
+      left: clamp(1.5rem, 4vw, 3rem);
+      bottom: calc(2rem + 1.1rem);
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 24px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      opacity: 0.85;
+      z-index: 2;
     }
-    .card { text-align: center; max-width: 640px; width: 100%; }
-    .name { font-size: 1.75rem; font-weight: 700; margin: 0 0 6px; }
-    .line { font-size: 1.1rem; margin: 0 0 26px; color: var(--text); }
-    .links { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; font-size: 1.05rem; }
-    .links a {
-      color: var(--link);
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-      padding-bottom: 2px;
-      transition: color 0.15s, border-color 0.15s;
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .links a:hover { color: var(--hover); border-bottom-color: var(--hover); }
-    footer { margin-top: 28px; font-size: 0.8rem; color: var(--muted); }
+
+    @keyframes shelf-rise {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes book-settle {
+      from { opacity: 0; transform: translateY(36px) translateZ(0); }
+      to { opacity: 1; transform: translateY(8px) translateZ(0); }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 1.25rem 1.15rem 0;
+      }
+
+      .name {
+        font-size: clamp(2.2rem, 9vw, 2.8rem);
+      }
+
+      .line {
+        font-size: 0.98rem;
+        max-width: 16rem;
+      }
+
+      .shelf-stage {
+        height: auto;
+        max-height: calc(100% - 7.5rem);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .bookshelf {
+        height: auto;
+      }
+
+      .books {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-end;
+        gap: 0.4rem;
+        height: auto;
+        padding: 0 1.15rem 0.3rem;
+        perspective: none;
+      }
+
+      .book {
+        display: grid;
+        grid-template-columns: minmax(4.25rem, 28%) 1fr;
+        column-gap: 0.7rem;
+        align-items: center;
+        justify-content: stretch;
+        width: 100%;
+        height: clamp(3rem, 8.8vw, 3.55rem);
+        padding: 0 0.85rem 0 0;
+        border-radius: 3px 3px 2px 2px;
+        transform: translateY(0);
+        box-shadow:
+          inset 0 -4px 8px rgba(0, 0, 0, 0.16),
+          inset 0 2px 3px rgba(255, 255, 255, 0.14),
+          0 4px 10px var(--shelf-shadow);
+        animation-name: book-settle-mobile;
+      }
+
+      .book::before {
+        inset: 0 0 auto 0;
+        width: auto;
+        height: 5px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(0,0,0,0.12));
+      }
+
+      .book-mark {
+        grid-column: 1;
+        justify-self: center;
+        width: 1.3rem;
+        height: 1.3rem;
+        margin: 0;
+      }
+
+      .book-curius .book-mark {
+        width: 1.45rem;
+        height: 1.45rem;
+      }
+
+      .book-title {
+        grid-column: 2;
+        justify-self: start;
+        writing-mode: horizontal-tb;
+        transform: none;
+        font-size: 0.92rem;
+        letter-spacing: 0.08em;
+        margin: 0;
+      }
+
+      .book-linkedin,
+      .book-curius,
+      .book-resume,
+      .book-textbooks,
+      .book-blog {
+        --h: auto;
+      }
+
+      .book-linkedin {
+        background: linear-gradient(90deg, #1273d4, var(--linkedin) 45%, #08539d);
+      }
+
+      .book-curius {
+        background: linear-gradient(90deg, #f7f7f7, #ececec 50%, #dcdcdc);
+      }
+
+      .book-resume {
+        background: linear-gradient(90deg, #4a4a4a, #333333 45%, #2a2a2a);
+      }
+
+      .book-textbooks {
+        overflow: hidden;
+        background: linear-gradient(90deg, #ffe36a, var(--springer-yellow) 35%, #e6bc22);
+      }
+
+      .book-textbooks .springer-bar {
+        grid-column: 1;
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        min-height: 0;
+        margin: 0;
+        background: linear-gradient(90deg, #2a63c0, var(--springer-blue));
+        box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.15);
+      }
+
+      .book-blog {
+        background: linear-gradient(90deg, #ff7d3a, var(--substack) 40%, #e85510);
+      }
+
+      .book:active {
+        transform: translateY(-3px) scale(1.01);
+        filter: brightness(1.05);
+      }
+
+      .plank {
+        height: 1.45rem;
+      }
+
+      .footer {
+        position: absolute;
+        left: 1.15rem;
+        right: 1.15rem;
+        bottom: calc(
+          1.45rem + env(safe-area-inset-bottom, 0px) +
+          (5 * clamp(3rem, 8.8vw, 3.55rem)) +
+          (4 * 0.4rem) +
+          0.3rem +
+          0.75rem
+        );
+        font-size: 0.7rem;
+        pointer-events: none;
+      }
+    }
+
+    @keyframes book-settle-mobile {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1 class="name">Bryant Wang</h1>
-    <p class="line">I study math at UC Berkeley.</p>
+  <div class="page">
+    <header class="identity">
+      <h1 class="name">Bryant Wang</h1>
+      <p class="line">I study math at UC Berkeley.</p>
+    </header>
 
-    <nav class="links">
-      <a href="https://www.linkedin.com/in/bryantwang" target="_blank" rel="noopener">linkedin</a>
-      <a href="https://curius.app/bryant-w" target="_blank" rel="noopener">curius</a>
-      <a href="resume.pdf">resume</a>
-      <a href="math-textbooks.html">textbooks</a>
-      <a href="blog.html">blog</a>
-    </nav>
+    <section class="shelf-stage" aria-label="Navigation bookshelf">
+      <div class="bookshelf">
+        <nav class="books">
+          <a class="book book-linkedin" href="https://www.linkedin.com/in/bryantwang" target="_blank" rel="noopener">
+            <span class="book-mark" aria-hidden="true">
+              <svg viewBox="5.5 5.5 13 13" role="img">
+                <path fill="currentColor" d="M17.3 17.3h-2.4v-3.8c0-.96-.34-1.62-1.2-1.62-.65 0-1.04.44-1.21.86-.06.15-.08.37-.08.58v4h-2.4s.03-6.47 0-7.14h2.4v1.01c.32-.49.89-1.19 2.16-1.19 1.58 0 2.77 1.03 2.77 3.25v4.07zM7.74 8.97a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm1.2 8.33H6.54v-7.14h2.4v7.14z"/>
+              </svg>
+            </span>
+            <span class="book-title">linkedin</span>
+          </a>
 
-    <footer>© 2026 Bryant Wang</footer>
+          <a class="book book-curius" href="https://curius.app/bryant-w" target="_blank" rel="noopener">
+            <span class="book-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" role="img">
+                <rect x="8" y="9" width="18" height="18" rx="5" fill="#F5C518"/>
+                <rect x="4" y="4" width="18" height="18" rx="5" stroke="#111111" stroke-width="2.4" fill="none"/>
+              </svg>
+            </span>
+            <span class="book-title">curius</span>
+          </a>
+
+          <a class="book book-resume" href="resume.pdf">
+            <span class="book-title">resume</span>
+          </a>
+
+          <a class="book book-textbooks" href="textbooks.html">
+            <span class="springer-bar" aria-hidden="true"></span>
+            <span class="book-title">textbooks</span>
+          </a>
+
+          <a class="book book-blog" href="blog/">
+            <span class="book-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img">
+                <path fill="currentColor" d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>
+              </svg>
+            </span>
+            <span class="book-title">blog</span>
+          </a>
+        </nav>
+        <div class="plank" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <p class="footer">© 2026 Bryant Wang</p>
   </div>
 </body>
 </html>

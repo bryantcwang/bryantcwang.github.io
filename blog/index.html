@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>blog — Bryant Wang</title>
+  <style>
+    :root {
+      --ink: #1c1914;
+      --muted: #6b6458;
+      --paper: #e8e2d6;
+      --paper-deep: #d9d1c0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 20%, rgba(255, 252, 245, 0.9), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 85% 80%, rgba(180, 160, 120, 0.22), transparent 50%),
+        linear-gradient(165deg, #f3eee4 0%, var(--paper) 45%, var(--paper-deep) 100%);
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      width: fit-content;
+    }
+
+    .back:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .top {
+      max-width: 28rem;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(2.8rem, 5.5vw, 4.1rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+    }
+
+    .soon {
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .footer {
+      margin-top: auto;
+      padding-top: 2rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 1.15rem;
+      }
+
+      .back {
+        min-height: 2.5rem;
+        padding: 0.55rem 0.15rem;
+        margin-bottom: 0.65rem;
+        font-size: 1rem;
+      }
+
+      .title {
+        font-size: clamp(2.2rem, 9vw, 2.8rem);
+      }
+
+      .soon {
+        font-size: 0.98rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <a class="back" href="../index.html">← back</a>
+      <h1 class="title">blog</h1>
+      <p class="soon">coming soon</p>
+    </header>
+    <p class="footer">© 2026 Bryant Wang</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>math textbooks — Bryant Wang</title>
+  <style>
+    :root {
+      --ink: #1c1914;
+      --muted: #6b6458;
+      --paper: #e8e2d6;
+      --paper-deep: #d9d1c0;
+      --springer-yellow: #f6d03a;
+      --springer-blue: #1f4e9b;
+      --velleman-rust: #c45a3a;
+      --velleman-footer: #4a4a4a;
+      --page-cream: #fbf7ee;
+      --endpaper: #f0e2c8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 20%, rgba(255, 252, 245, 0.9), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 85% 80%, rgba(180, 160, 120, 0.22), transparent 50%),
+        linear-gradient(165deg, #f3eee4 0%, var(--paper) 45%, var(--paper-deep) 100%);
+      overflow: hidden;
+    }
+
+    .page {
+      position: relative;
+      height: 100vh;
+      padding: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    .top {
+      position: relative;
+      z-index: 20;
+      max-width: 28rem;
+      pointer-events: none;
+      animation: fade-in 0.9s ease both;
+    }
+
+    .top a { pointer-events: auto; }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .back:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(2.8rem, 5.5vw, 4.1rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+    }
+
+    .intro {
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 26rem;
+      line-height: 1.45;
+    }
+
+    .desk {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    .book {
+      --closed-w: min(28vw, 190px);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--closed-w);
+      aspect-ratio: 5 / 7;
+      color: #1a1a1a;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      will-change: transform, width, filter;
+    }
+
+    .book.is-dragging {
+      cursor: grabbing;
+    }
+
+    .book-shadow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 86%;
+      height: 78%;
+      border-radius: 40%;
+      background: radial-gradient(ellipse at center, rgba(40, 28, 14, 0.34), rgba(40, 28, 14, 0.08) 55%, transparent 72%);
+      transform: translate(-50%, -40%) translateY(18%) scale(1);
+      filter: blur(10px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.85;
+      will-change: transform, opacity, filter;
+    }
+
+    .book-stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      perspective: 1800px;
+      perspective-origin: 50% 50%;
+      transform-style: preserve-3d;
+    }
+
+    .book-spread {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .book-pages {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      border-radius: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, #d9cfba 0 10px, transparent 10px),
+        linear-gradient(90deg, rgba(0,0,0,0.06), transparent 18px),
+        var(--page-cream);
+      box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .flip-sheet {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      z-index: 1;
+      will-change: transform;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.05), transparent 12px),
+        linear-gradient(180deg, #faf6ec, #f3ebda);
+      box-shadow: inset -8px 0 12px rgba(0, 0, 0, 0.06);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+
+    .book-pages-inner {
+      flex: 1;
+      overflow: auto;
+      padding: 1.15rem 1.2rem 1.2rem 1.45rem;
+      cursor: inherit;
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+    }
+
+    .pages-kicker {
+      margin: 0 0 0.35rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .pages-title {
+      margin: 0 0 0.85rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .pages-body {
+      margin: 0;
+      color: rgba(28, 25, 20, 0.82);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .book-cover {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      z-index: 5;
+      border-radius: 0;
+      will-change: transform;
+    }
+
+    .cover-front,
+    .cover-inside {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      box-shadow:
+        inset -12px 0 18px rgba(0, 0, 0, 0.14),
+        inset 3px 0 6px rgba(255, 255, 255, 0.18);
+    }
+
+    .cover-front::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 12px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.22), rgba(0,0,0,0.14));
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .cover-inside {
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.1), transparent 16px),
+        radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.35), transparent 50%),
+        var(--endpaper);
+      transform: rotateY(180deg);
+      box-shadow: inset 12px 0 18px rgba(0, 0, 0, 0.1);
+    }
+
+
+    .book-bar {
+      height: 28%;
+      background: linear-gradient(180deg, #2a63c0, var(--springer-blue));
+      flex-shrink: 0;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .book-face {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 1rem 1rem 1.1rem 1.25rem;
+      background: linear-gradient(160deg, #ffe36a, var(--springer-yellow) 40%, #e6bc22);
+    }
+
+
+    .book-velleman .cover-front {
+      background: #fff;
+    }
+
+    .book-velleman .book-bar {
+      display: none;
+    }
+
+    .book-velleman .book-face {
+      justify-content: flex-start;
+      padding: 14% 12% 12%;
+      background: #fff;
+      gap: 0.45rem;
+    }
+
+    .book-velleman .book-face::after {
+      display: none;
+    }
+
+    .book-velleman .book-face::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 30%;
+      width: 10px;
+      height: 22%;
+      background: var(--velleman-rust);
+    }
+
+    .book-velleman .book-name {
+      position: relative;
+      font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+      line-height: 1.15;
+    }
+
+    .book-velleman .book-author {
+      margin-top: auto;
+      color: rgba(26, 26, 26, 0.7);
+    }
+
+    .book-velleman .cover-footer {
+      height: 12%;
+      background: var(--velleman-footer);
+      flex-shrink: 0;
+    }
+
+    .book-unread .book-bar {
+      display: none;
+    }
+
+    .book-unread .book-face {
+      background: linear-gradient(160deg, #f3ead0, #e8d9b4 45%, #dcc89a);
+    }
+
+    .book-name {
+      margin: 0;
+      font-size: clamp(0.88rem, 1.35vw, 1.1rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .book-author {
+      margin: 0;
+      font-size: clamp(0.7rem, 1.05vw, 0.84rem);
+      color: rgba(26, 26, 26, 0.62);
+      line-height: 1.3;
+    }
+
+    .footer {
+      position: absolute;
+      left: clamp(1.5rem, 4vw, 3rem);
+      bottom: clamp(1rem, 2.5vw, 1.5rem);
+      z-index: 2;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      body { overflow: auto; }
+      .page {
+        min-height: 100vh;
+        height: auto;
+        overflow: hidden;
+        padding: 1.15rem 1.15rem 0;
+      }
+      .back {
+        position: relative;
+        z-index: 21;
+        min-height: 2.5rem;
+        padding: 0.55rem 0.15rem;
+        margin-bottom: 0.65rem;
+        font-size: 1rem;
+      }
+      .title {
+        font-size: clamp(2.2rem, 9vw, 2.8rem);
+      }
+      .intro {
+        font-size: 0.98rem;
+      }
+      .desk {
+        top: 9.5rem;
+        min-height: calc(100vh - 9.5rem);
+      }
+      .book { --closed-w: min(42vw, 160px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <a class="back" href="index.html">← back</a>
+      <h1 class="title">textbooks</h1>
+      <p class="intro">drag the books around. the beige books are to be read.</p>
+    </header>
+
+    <div class="desk" id="desk" aria-label="Textbook desk">
+      <article class="book is-openable book-velleman" data-x="28" data-y="58" data-rot="-12" tabindex="0">
+        <div class="book-shadow" aria-hidden="true"></div>
+        <div class="book-stage">
+          <div class="book-spread">
+            <div class="book-pages">
+              <div class="book-pages-inner">
+                <p class="pages-kicker">notes</p>
+                <h2 class="pages-title">How to Prove It</h2>
+                <p class="pages-body">Text coming soon.</p>
+              </div>
+            </div>
+            <div class="flip-sheet" aria-hidden="true"></div>
+            <div class="flip-sheet" aria-hidden="true"></div>
+            <div class="flip-sheet" aria-hidden="true"></div>
+            <div class="book-cover">
+              <div class="cover-front">
+                <div class="book-face">
+                  <p class="book-name">How to Prove It</p>
+                  <p class="book-author">Daniel J. Velleman</p>
+                </div>
+                <div class="cover-footer" aria-hidden="true"></div>
+              </div>
+              <div class="cover-inside" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="book is-openable" data-x="42" data-y="52" data-rot="5" tabindex="0">
+        <div class="book-shadow" aria-hidden="true"></div>
+        <div class="book-stage">
+          <div class="book-spread">
+            <div class="book-pages">
+              <div class="book-pages-inner">
+                <p class="pages-kicker">notes</p>
+                <h2 class="pages-title">Linear Algebra Done Right</h2>
+                <p class="pages-body">Text coming soon.</p>
+              </div>
+            </div>
+            <div class="flip-sheet" aria-hidden="true"></div>
+            <div class="flip-sheet" aria-hidden="true"></div>
+            <div class="flip-sheet" aria-hidden="true"></div>
+            <div class="book-cover">
+              <div class="cover-front">
+                <div class="book-bar" aria-hidden="true"></div>
+                <div class="book-face">
+                  <p class="book-name">Linear Algebra Done Right</p>
+                  <p class="book-author">Sheldon Axler</p>
+                </div>
+              </div>
+              <div class="cover-inside" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="book is-openable" data-x="56" data-y="60" data-rot="14" tabindex="0">
+        <div class="book-shadow" aria-hidden="true"></div>
+        <div class="book-stage">
+          <div class="book-spread">
+            <div class="book-pages">
+              <div class="book-pages-inner">
+                <p class="pages-kicker">notes</p>
+                <h2 class="pages-title">Real Mathematical Analysis</h2>
+                <p class="pages-body">Text coming soon.</p>
+              </div>
+            </div>
+            <div class="flip-sheet" aria-hidden="true"></div>
+            <div class="flip-sheet" aria-hidden="true"></div>
+            <div class="flip-sheet" aria-hidden="true"></div>
+            <div class="book-cover">
+              <div class="cover-front">
+                <div class="book-bar" aria-hidden="true"></div>
+                <div class="book-face">
+                  <p class="book-name">Real Mathematical Analysis</p>
+                  <p class="book-author">Charles Chapman Pugh</p>
+                </div>
+              </div>
+              <div class="cover-inside" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="book book-unread" data-x="68" data-y="48" data-rot="-8" tabindex="0">
+        <div class="book-shadow" aria-hidden="true"></div>
+        <div class="book-stage">
+          <div class="book-spread">
+            <div class="book-cover">
+              <div class="cover-front">
+                <div class="book-face">
+                  <p class="book-name">Knots and Links</p>
+                  <p class="book-author">Dale Rolfsen</p>
+                </div>
+              </div>
+              <div class="cover-inside" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="book book-unread" data-x="78" data-y="62" data-rot="9" tabindex="0">
+        <div class="book-shadow" aria-hidden="true"></div>
+        <div class="book-stage">
+          <div class="book-spread">
+            <div class="book-cover">
+              <div class="cover-front">
+                <div class="book-face">
+                  <p class="book-name">Elements of the Topology of Plane Sets of Points</p>
+                  <p class="book-author">M. H. A. Newman</p>
+                </div>
+              </div>
+              <div class="cover-inside" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <p class="footer">© 2026 Bryant Wang</p>
+  </div>
+
+  <script>
+    (() => {
+      const desk = document.getElementById("desk");
+      const bookEls = [...desk.querySelectorAll(".book")];
+      const DRAG_THRESHOLD = 5;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let zTop = bookEls.length;
+      let active = null;
+      let pointerId = null;
+      let offsetX = 0;
+      let offsetY = 0;
+      let startX = 0;
+      let startY = 0;
+      let dragged = false;
+      let lastMoveT = 0;
+      let lastMoveX = 0;
+      let lastMoveY = 0;
+
+      const states = new Map();
+
+      function createState(el) {
+        const xPct = parseFloat(el.dataset.x);
+        const yPct = parseFloat(el.dataset.y);
+        const restRot = parseFloat(el.dataset.rot) || 0;
+        return {
+          el,
+          shadow: el.querySelector(".book-shadow"),
+          cover: el.querySelector(".book-cover"),
+          pages: el.querySelector(".book-pages"),
+          sheets: [...el.querySelectorAll(".flip-sheet")],
+          spread: el.querySelector(".book-spread"),
+          x: (xPct / 100) * window.innerWidth,
+          y: (yPct / 100) * window.innerHeight,
+          vx: 0,
+          vy: 0,
+          rot: restRot,
+          rotVel: 0,
+          restRot,
+          lift: 0,
+          liftVel: 0,
+          open: false,
+          coverAngle: 0,
+          coverVel: 0,
+          closedW: Math.min(window.innerWidth * 0.28, 190),
+          grabbing: false,
+          targetX: 0,
+          targetY: 0,
+        };
+      }
+
+      function bringToFront(el) {
+        zTop += 1;
+        el.style.zIndex = String(zTop);
+      }
+
+      function closeOthers(exceptState = null) {
+        states.forEach((state) => {
+          if (state !== exceptState && state.open) {
+            state.open = false;
+          }
+        });
+      }
+
+      function clampToDesk(state) {
+        const pad = 40;
+        state.x = Math.min(window.innerWidth - pad, Math.max(pad, state.x));
+        state.y = Math.min(window.innerHeight - pad, Math.max(pad, state.y));
+      }
+
+      function applyVisual(state) {
+        const el = state.el;
+        const angle = state.coverAngle;
+        // Expand width only after the cover passes upright — avoids empty outline
+        const expand = Math.max(0, Math.min(1, (angle - 85) / 95));
+        const p = expand;
+        const w = state.closedW * (1 + p);
+        const lift = state.lift;
+
+        const displayRot = state.rot * (1 - angle / 180) + state.rotVel * 0.02;
+
+        el.style.width = `${w}px`;
+        el.style.aspectRatio = p > 0.01 ? `${5 * (1 + p)} / 7` : "5 / 7";
+        el.style.left = `${state.x}px`;
+        el.style.top = `${state.y}px`;
+        el.style.transform = `translate(-50%, -50%) translateY(${-lift * 14}px) rotate(${displayRot}deg)`;
+        el.style.filter = lift > 0.01 ? `brightness(${1 + lift * 0.03})` : "";
+        el.classList.toggle("is-open", state.open || angle > 90);
+        el.classList.toggle("is-dragging", state.grabbing);
+
+        const flipLift = Math.sin((angle / 180) * Math.PI);
+        const shadowLift = Math.max(lift, flipLift * 0.45);
+        const shadowScale = 1 + shadowLift * 0.4 + p * 0.3;
+        const shadowY = 18 + shadowLift * 26;
+        const shadowBlur = 10 + shadowLift * 14;
+        const shadowOpacity = 0.5 + (1 - shadowLift) * 0.28;
+        state.shadow.style.transform = `translate(-50%, -40%) translateY(${shadowY}%) scale(${shadowScale}, ${0.9 + p * 0.2})`;
+        state.shadow.style.filter = `blur(${shadowBlur}px)`;
+        state.shadow.style.opacity = String(shadowOpacity);
+
+        // Shadow only on solid leaves — no full-spread outline
+        state.spread.style.borderRadius = "0";
+        state.spread.style.background = "transparent";
+        state.spread.style.boxShadow = "none";
+
+        const leafShadow = lift > 0.05
+          ? `0 ${14 + lift * 18}px ${24 + lift * 22}px rgba(40,28,14,${0.2 + lift * 0.18})`
+          : `0 10px 20px rgba(40,28,14,0.22)`;
+
+        if (state.pages) {
+          state.pages.style.left = `${p * 50}%`;
+          state.pages.style.right = "0";
+          state.pages.style.top = "0";
+          state.pages.style.bottom = "0";
+          state.pages.style.borderRadius = "0";
+          state.pages.style.boxShadow = leafShadow;
+        }
+
+        // Cover hinged at spine once expanding; full-bleed while closed
+        const coverLeft = p * 50;
+        const coverWidth = 100 - coverLeft;
+        state.cover.style.left = `${coverLeft}%`;
+        state.cover.style.width = `${coverWidth}%`;
+        state.cover.style.right = "auto";
+        state.cover.style.top = "0";
+        state.cover.style.bottom = "0";
+        state.cover.style.borderRadius = "0";
+        state.cover.style.transformOrigin = "left center";
+        state.cover.style.transform = `rotateY(${-angle}deg)`;
+        state.cover.style.boxShadow = angle < 170 ? leafShadow : "none";
+
+        // Cascading page sheets — lag behind the cover
+          const lags = [28, 52, 76];
+          state.sheets.forEach((sheet, i) => {
+            const lag = lags[i] || 50;
+          const sheetAngle = Math.max(0, Math.min(180, angle - lag));
+          sheet.style.left = `${coverLeft}%`;
+          sheet.style.width = `${coverWidth}%`;
+          sheet.style.top = "0";
+          sheet.style.bottom = "0";
+          sheet.style.transformOrigin = "left center";
+          sheet.style.transform = `rotateY(${-sheetAngle}deg)`;
+          sheet.style.zIndex = String(1 + i);
+          // Hide when fully flat under the cover / closed
+          const visible = sheetAngle > 2 && sheetAngle < 178;
+          sheet.style.opacity = visible ? String(0.92 - i * 0.08) : "0";
+          sheet.style.boxShadow = visible
+            ? `0 8px 16px rgba(40,28,14,0.14), inset -6px 0 10px rgba(0,0,0,0.05)`
+            : "none";
+        });
+      }
+
+      function spring(current, target, velocity, stiffness, damping, dt) {
+        const force = -stiffness * (current - target);
+        const accel = force - damping * velocity;
+        const nextVel = velocity + accel * dt;
+        const nextVal = current + nextVel * dt;
+        return [nextVal, nextVel];
+      }
+
+      function step(dt) {
+        const safeDt = Math.min(dt, 0.032);
+        states.forEach((state) => {
+          // Cover flip physics — angle also drives open width
+          const coverTarget = state.open ? 180 : 0;
+          let [ca, cv] = spring(
+            state.coverAngle,
+            coverTarget,
+            state.coverVel,
+            reducedMotion ? 120 : 18,
+            reducedMotion ? 22 : 8.5,
+            safeDt
+          );
+
+          // Gentle gravity after the apex
+          if (!reducedMotion) {
+            if (state.open && ca > 78) cv += 32 * safeDt;
+            if (!state.open && ca < 102) cv -= 32 * safeDt;
+          }
+
+          state.coverAngle = Math.min(180, Math.max(0, ca));
+          state.coverVel = cv;
+
+          if (Math.abs(state.coverAngle - coverTarget) < 0.2 && Math.abs(state.coverVel) < 0.8) {
+            state.coverAngle = coverTarget;
+            state.coverVel = 0;
+          }
+
+          // Lift spring
+          const liftTarget = state.grabbing ? 1 : 0;
+          [state.lift, state.liftVel] = spring(state.lift, liftTarget, state.liftVel, 60, 14, safeDt);
+
+          // Drag follow spring (weight) or inertia
+          if (state.grabbing) {
+            const followStiff = 48; // lower = heavier
+            const followDamp = 12;
+            let ax = -followStiff * (state.x - state.targetX) - followDamp * state.vx;
+            let ay = -followStiff * (state.y - state.targetY) - followDamp * state.vy;
+            state.vx += ax * safeDt;
+            state.vy += ay * safeDt;
+            state.x += state.vx * safeDt;
+            state.y += state.vy * safeDt;
+
+            // Lean into motion
+            const lean = Math.max(-16, Math.min(16, state.vx * 0.02));
+            const openP = state.coverAngle / 180;
+            [state.rot, state.rotVel] = spring(state.rot, state.restRot * (1 - openP) + lean, state.rotVel, 30, 8, safeDt);
+          } else {
+            // Inertia + friction
+            state.vx *= Math.exp(-3.2 * safeDt);
+            state.vy *= Math.exp(-3.2 * safeDt);
+            state.x += state.vx * safeDt;
+            state.y += state.vy * safeDt;
+
+            // Settle rotation back to rest (flattened when open)
+            const rest = state.restRot * (1 - state.coverAngle / 180);
+            [state.rot, state.rotVel] = spring(state.rot, rest, state.rotVel, 28, 9, safeDt);
+
+            // Soft desk bounds
+            const pad = 48;
+            if (state.x < pad) { state.x = pad; state.vx *= -0.25; }
+            if (state.x > window.innerWidth - pad) { state.x = window.innerWidth - pad; state.vx *= -0.25; }
+            if (state.y < pad) { state.y = pad; state.vy *= -0.25; }
+            if (state.y > window.innerHeight - pad) { state.y = window.innerHeight - pad; state.vy *= -0.25; }
+          }
+
+          applyVisual(state);
+        });
+      }
+
+      let lastT = performance.now();
+      function frame(t) {
+        const dt = (t - lastT) / 1000;
+        lastT = t;
+        step(dt);
+        requestAnimationFrame(frame);
+      }
+
+      // Init stacking + state
+      const unread = bookEls.filter((b) => b.classList.contains("book-unread"));
+      const read = bookEls.filter((b) => !b.classList.contains("book-unread"));
+      unread.forEach((el, i) => { el.style.zIndex = String(i + 1); });
+      read.forEach((el, i) => { el.style.zIndex = String(unread.length + i + 1); });
+      zTop = bookEls.length;
+
+      bookEls.forEach((el) => {
+        const state = createState(el);
+        el._state = state;
+        states.set(el, state);
+        // Measure true closed width after layout
+        requestAnimationFrame(() => {
+          state.closedW = el.getBoundingClientRect().width || state.closedW;
+          applyVisual(state);
+        });
+        applyVisual(state);
+      });
+
+      function pointFromEvent(e) {
+        if (e.touches && e.touches[0]) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        return { x: e.clientX, y: e.clientY };
+      }
+
+      function onPointerDown(el, e) {
+        if (e.button != null && e.button !== 0) return;
+        const state = states.get(el);
+        const point = pointFromEvent(e);
+
+        active = state;
+        pointerId = e.pointerId;
+        dragged = false;
+        startX = point.x;
+        startY = point.y;
+        lastMoveT = performance.now();
+        lastMoveX = point.x;
+        lastMoveY = point.y;
+
+        offsetX = point.x - state.x;
+        offsetY = point.y - state.y;
+
+        state.vx = 0;
+        state.vy = 0;
+        state.targetX = state.x;
+        state.targetY = state.y;
+
+        el.setPointerCapture?.(e.pointerId);
+        bringToFront(el);
+        e.preventDefault();
+      }
+
+      function onPointerMove(e) {
+        if (!active) return;
+        if (pointerId != null && e.pointerId !== pointerId) return;
+
+        const point = pointFromEvent(e);
+        const dx = point.x - startX;
+        const dy = point.y - startY;
+        const now = performance.now();
+
+        if (!dragged && Math.hypot(dx, dy) >= DRAG_THRESHOLD) {
+          dragged = true;
+          active.grabbing = true;
+          closeOthers(active);
+        }
+
+        if (!dragged) return;
+
+        e.preventDefault();
+        active.targetX = point.x - offsetX;
+        active.targetY = point.y - offsetY;
+
+        const dt = Math.max((now - lastMoveT) / 1000, 0.001);
+        // Sample velocity from pointer for throw
+        active.vx = (point.x - lastMoveX) / dt;
+        active.vy = (point.y - lastMoveY) / dt;
+        lastMoveT = now;
+        lastMoveX = point.x;
+        lastMoveY = point.y;
+      }
+
+      function onPointerUp(e) {
+        if (active) {
+          if (pointerId != null && e.pointerId !== pointerId && e.type !== "pointercancel") return;
+
+          const state = active;
+          state.grabbing = false;
+
+          if (!dragged) {
+            if (state.el.classList.contains("is-openable")) {
+              if (state.open) {
+                state.open = false;
+                state.coverVel = reducedMotion ? 0 : -120;
+              } else {
+                closeOthers(state);
+                state.open = true;
+                // Impulse so the cover starts falling open
+                state.coverVel = reducedMotion ? 0 : 130;
+                bringToFront(state.el);
+              }
+            }
+          } else {
+            // Clamp throw speed so it feels heavy, not rocket-like
+            const speed = Math.hypot(state.vx, state.vy);
+            const maxSpeed = 2200;
+            if (speed > maxSpeed) {
+              const s = maxSpeed / speed;
+              state.vx *= s;
+              state.vy *= s;
+            }
+            // Spin from lateral throw
+            state.rotVel += state.vx * 0.01;
+          }
+
+          active = null;
+          pointerId = null;
+          dragged = false;
+          return;
+        }
+
+        if (!e.target.closest(".book")) {
+          closeOthers(null);
+        }
+      }
+
+      bookEls.forEach((el) => {
+        el.addEventListener("pointerdown", (e) => onPointerDown(el, e));
+      });
+
+      window.addEventListener("pointermove", onPointerMove, { passive: false });
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
+
+      window.addEventListener("resize", () => {
+        states.forEach((state) => {
+          state.closedW = Math.min(window.innerWidth * 0.28, 190);
+          clampToDesk(state);
+        });
+      });
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
